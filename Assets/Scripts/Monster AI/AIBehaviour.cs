@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
@@ -6,7 +7,7 @@ using UnityEngine.AI;
 
 public class AIBehaviour : MonoBehaviour
 {
-    private AIController aiController;
+    public AIController aiController;
     [SerializeField] private GameObject model;
 
     [Header("Stats")]
@@ -17,9 +18,18 @@ public class AIBehaviour : MonoBehaviour
 
     [Header("AI")]
     public Vector3 target;
-    [SerializeField] private bool hasLOS;
     private NavMeshAgent agent;
     private float distance;
+
+    [Header("Line of Sight")]
+    public bool hasLOS;
+
+    public float radius;
+    [Range(0, 360)]
+    public float angle;
+
+    public LayerMask targetMask;
+    public LayerMask obstructionMask;
 
     [Header("Random Movement")]
     public float stoppingRange;
@@ -45,6 +55,8 @@ public class AIBehaviour : MonoBehaviour
         agent.SetDestination(target);
 
         currentSpeed = walkSpeed;
+
+        StartCoroutine(LOSRoutine());
     }
 
     void Update()
@@ -165,6 +177,43 @@ public class AIBehaviour : MonoBehaviour
         
     }
 
+    //Logic for Line of Sight
+    private IEnumerator LOSRoutine()
+    {
+        WaitForSeconds wait = new WaitForSeconds(0.2f);
+
+        while (true)
+        {
+            yield return wait;
+            LineOfSightCheck();
+        }
+    }
+
+    private void LineOfSightCheck()
+    {
+        Collider[] rangeChecks = Physics.OverlapSphere(transform.position, radius, targetMask);
+
+        if (rangeChecks.Length != 0)
+        {
+            Transform target = rangeChecks[0].transform;
+            Vector3 targetDirection = (target.position - transform.position).normalized;
+
+            if (Vector3.Angle(transform.forward, targetDirection) < angle / 2)
+            {
+                float targetDist = Vector3.Distance(transform.position, target.position);
+
+                if (!Physics.Raycast(transform.position, targetDirection, targetDist, obstructionMask))
+                    hasLOS = true;
+                else
+                    hasLOS = false;
+            }
+            else
+                hasLOS = false;
+        }
+        else if (hasLOS)
+            hasLOS = false;
+    }
+
     //handles which behaviours to use
     public void StartChaseBehaviour()
     {
@@ -175,4 +224,5 @@ public class AIBehaviour : MonoBehaviour
     {
         currentSpeed = walkSpeed;
     }
+
 }
