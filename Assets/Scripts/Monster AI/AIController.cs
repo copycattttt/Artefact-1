@@ -102,8 +102,6 @@ public class AIController : MonoBehaviour
             possibleActions[0].score = 2f;
             possibleActions[1].score = ScoreTunnel();
             possibleActions[2].score = ScoreMakeTunnel();
-            possibleActions[3].score = 0;
-            possibleActions[4].score = 0;
         }
 
         float bestScore = 0;
@@ -117,6 +115,7 @@ public class AIController : MonoBehaviour
             }
         }
 
+        //runs the appropiate function depending on which has the best score
         switch (bestOption)
         {
             case "Search":
@@ -137,7 +136,7 @@ public class AIController : MonoBehaviour
                 aiBehaviour.StartTunnel();
                 break;
             case "MakeTunnel":
-                if (preventDouble == false)
+                if (preventDouble == false) //prevent double is checked and changed to prevent more than 1 tunnel spawning at once
                 {
                     preventDouble = true;
                     aiBehaviour.MakeTunnel();
@@ -152,6 +151,10 @@ public class AIController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// scores using tunnels based on if the AI is in frontstage and if it needs to be pushed towards the player
+    /// </summary>
+    /// <returns>final score for tunnel action</returns>
     private float ScoreTunnel()
     {
         float newScore = 0f;
@@ -185,8 +188,10 @@ public class AIController : MonoBehaviour
                 }
             }
 
+            //gets the distance to the closest tunnel to the AI
             float tunnelDist = Vector3.Distance(transform.position, aiBehaviour.closestTunnel.position);
 
+            //sets the score to 5 if the distance to the player is more than the time to use a tunnel
             if (tunnelDist + playerTunnelDist * 1.5f < Vector3.Distance(transform.position, aiBehaviour.target))
             {
                 newScore = 5f;
@@ -204,6 +209,10 @@ public class AIController : MonoBehaviour
         return newScore;
     }
 
+    /// <summary>
+    /// calculates the score for the MakeTunnel action
+    /// </summary>
+    /// <returns>the final score for MakeTunnel action</returns>
     private float ScoreMakeTunnel()
     {
         float newScore = 0f;
@@ -223,6 +232,13 @@ public class AIController : MonoBehaviour
     }
 
     //Random movement functions
+
+    /// <summary>
+    /// determines wether the next position should be near the player or a random position near itself
+    /// it then runs RandomNavmeshLocation from different positions depending on which it does
+    /// </summary>
+    /// <param name="range">the area around either the player or itself to choose the random position from</param>
+    /// <returns></returns>
     public Vector3 DecideNextLocation(float range)
     {
         Vector3 target = transform.position;
@@ -252,6 +268,12 @@ public class AIController : MonoBehaviour
         return target;
     }
 
+    /// <summary>
+    /// Gets a random location on the navmesh
+    /// </summary>
+    /// <param name="radius">the radius to get the position in</param>
+    /// <param name="basePosition">the position of the radiuses centre such as the player</param>
+    /// <returns>a randomly chosen position on the navmesh with in the given radius</returns>
     private Vector3 RandomNavmeshLocation(float radius, Vector3 basePosition)
     {
         Vector3 randomDirection = Random.insideUnitSphere * radius;

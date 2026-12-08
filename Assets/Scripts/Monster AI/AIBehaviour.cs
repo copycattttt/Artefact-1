@@ -128,6 +128,10 @@ public class AIBehaviour : MonoBehaviour
         tunnelMode = 1;
     }
 
+    /// <summary>
+    /// handles picking a target tunnel when necessary, moving the AI from tunnel to tunnel
+    /// and preventing the ai from infintley going from tunnel to tunnel
+    /// </summary>
     private void TunnelLogic()
     {
         if (targetTunnel == null)
@@ -165,7 +169,10 @@ public class AIBehaviour : MonoBehaviour
         agent.SetDestination(target);
     }
 
-    //logic for making tunnels
+    /// <summary>
+    /// spawns a new tunnel, sets its position to the AIs and then runs Choose action
+    /// so it can decide and carry out its next action
+    /// </summary>
     public void MakeTunnel()
     {
         GameObject newTunnel = Instantiate(tunnelHolePrefab);
@@ -174,7 +181,6 @@ public class AIBehaviour : MonoBehaviour
 
         aiController.ChooseAction();
         aiController.preventDouble = false;
-        
     }
 
     //Logic for Line of Sight
@@ -189,6 +195,9 @@ public class AIBehaviour : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// checks with in the range to see if anything from the target mask is present
+    /// </summary>
     private void LineOfSightCheck()
     {
         Collider[] rangeChecks = Physics.OverlapSphere(transform.position, radius, targetMask);
@@ -214,7 +223,7 @@ public class AIBehaviour : MonoBehaviour
             hasLOS = false;
     }
 
-    //handles which behaviours to use
+    //handles changing speed based on if it sees the player
     public void StartChaseBehaviour()
     {
         currentSpeed = chaseSpeed;
