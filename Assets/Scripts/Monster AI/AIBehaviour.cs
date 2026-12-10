@@ -136,6 +136,7 @@ public class AIBehaviour : MonoBehaviour
     {
         if (targetTunnel == null)
         {
+            Debug.Log("ITS NULL");
             int randTunnel = UnityEngine.Random.Range(0, tunnelHoles.Count);
             targetTunnel = tunnelHoles[randTunnel].transform;
 
@@ -143,6 +144,7 @@ public class AIBehaviour : MonoBehaviour
             {
                 randTunnel = UnityEngine.Random.Range(0, tunnelHoles.Count);
                 targetTunnel = tunnelHoles[randTunnel].transform;
+                Debug.Log(targetTunnel);
 
                 if (targetTunnel != closestTunnel)
                 {
@@ -153,20 +155,20 @@ public class AIBehaviour : MonoBehaviour
             agent.SetDestination(targetTunnel.position);
         }
 
-        //moves player to the target tunnel
-        transform.position = targetTunnel.position;
+        //moves AI to the target tunnel using warp as otherwise it is placed at 0 0 0 (idk why)
+        agent.Warp(targetTunnel.position);
 
         //prevents weird infinite tunnel loop
         closestTunnel = targetTunnel;
+
+        //prevents ai from heading back to where it was patrolling before
+        target = transform.position;
+        agent.SetDestination(target);
 
         //makes the monster visible and resets everything out of tunnelMode
         model.SetActive(true);
         tunnelMode = 0;
         targetTunnel = null;
-
-        //prevents ai from heading back to where it was patrolling before
-        target = transform.position;
-        agent.SetDestination(target);
     }
 
     /// <summary>
